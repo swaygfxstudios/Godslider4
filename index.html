@@ -1,421 +1,423 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Soldier Transformation - Cinematic Scroll Reveal</title>
-<style>
-/* Reset and container setup */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html, body {
-    width: 100%;
-    background: black;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    overflow-x: hidden;
-    scroll-behavior: smooth;
-}
-
-/* Main cinematic section */
-.cinematic-section {
-    position: relative;
-    width: 100%;
-    height: 300vh; /* Triple height to allow for scroll progression */
-    background: black;
-}
-
-/* Fixed viewport container */
-.cinematic-viewport {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    overflow: hidden;
-    z-index: 10;
-    will-change: transform;
-}
-
-/* Image container */
-.image-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-}
-
-.image-container img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    -webkit-user-drag: none;
-    user-drag: none;
-    -webkit-user-select: none;
-    user-select: none;
-    pointer-events: none;
-}
-
-/* Remove transition from clip-path to prevent jitter */
-.after-image {
-    clip-path: inset(0 0 0 100%);
-    will-change: clip-path;
-}
-
-/* Progress indicator with yellow gradient */
-.progress-bar {
-    position: fixed;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 200px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 1px;
-    z-index: 20;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #ffe200, #ffb700, #ff8c00);
-    border-radius: 1px;
-    width: 0%;
-    will-change: width;
-    box-shadow: 0 0 8px rgba(255, 226, 0, 0.4);
-}
-
-.cinematic-section.active .progress-bar {
-    opacity: 1;
-}
-
-/* Smoothly animated text overlay */
-.cinematic-text {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    color: white;
-    z-index: 15;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    will-change: transform, opacity, filter;
-}
-
-.cinematic-text p {
-    font-size: clamp(0.9rem, 1.8vw, 1.3rem);
-    opacity: 0.9;
-    text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
-    font-weight: 300;
-    letter-spacing: 0.5px;
-    transform: scale(1);
-    filter: blur(0px);
-    will-change: transform, opacity, filter;
-}
-
-.cinematic-section.active .cinematic-text {
-    opacity: 1;
-}
-
-/* Scroll hint */
-.scroll-hint {
-    position: fixed;
-    bottom: 20px;
-    right: 30px;
-    color: white;
-    font-size: 14px;
-    opacity: 0.8;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: opacity 0.3s ease;
-}
-
-.scroll-hint.fade-out {
-    opacity: 0;
-}
-
-.scroll-arrow {
-    width: 20px;
-    height: 20px;
-    border-right: 2px solid white;
-    border-bottom: 2px solid white;
-    transform: rotate(45deg);
-    animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-    0%, 20%, 50%, 80%, 100% {
-        transform: rotate(45deg) translateY(0);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soldier Transformation · Cinematic Scroll Reveal</title>
+  <style>
+    /* reset & base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
     }
-    40% {
-        transform: rotate(45deg) translateY(-5px);
-    }
-    60% {
-        transform: rotate(45deg) translateY(-3px);
-    }
-}
 
-/* Loading state */
-.loading {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-size: 16px;
-    opacity: 0.7;
-    z-index: 25;
-}
+    html, body {
+      width: 100%;
+      background: black;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
 
-/* Mobile responsiveness */
-@media (max-width: 768px) {
+    /* main cinematic section */
     .cinematic-section {
-        height: 250vh;
+      position: relative;
+      width: 100%;
+      height: 300vh;
+      background: black;
     }
-    
+
+    .cinematic-viewport {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 10;
+      will-change: transform;
+    }
+
+    .image-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .image-container img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-user-select: none;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* after image clip-path reveal */
+    .after-image {
+      clip-path: inset(0 0 0 100%);
+      will-change: clip-path;
+    }
+
+    /* progress bar */
     .progress-bar {
-        width: 150px;
-        bottom: 20px;
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 1px;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.3s ease;
     }
-    
-    .scroll-hint {
-        bottom: 15px;
-        right: 20px;
-        font-size: 12px;
-    }
-    
-    .cinematic-text p {
-        font-size: 1rem;
-    }
-}
 
-@media (max-width: 480px) {
-    .cinematic-section {
-        height: 200vh;
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffe200, #ffb700, #ff8c00);
+      border-radius: 1px;
+      width: 0%;
+      will-change: width;
+      box-shadow: 0 0 8px rgba(255, 226, 0, 0.4);
     }
-    
+
+    .cinematic-section.active .progress-bar {
+      opacity: 1;
+    }
+
+    /* text overlay */
+    .cinematic-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: white;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      will-change: transform, opacity, filter;
+    }
+
     .cinematic-text p {
-        font-size: 0.9rem;
+      font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+      opacity: 0.9;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      transform: scale(1);
+      filter: blur(0px);
+      will-change: transform, opacity, filter;
     }
-}
-</style>
+
+    .cinematic-section.active .cinematic-text {
+      opacity: 1;
+    }
+
+    /* scroll hint */
+    .scroll-hint {
+      position: fixed;
+      bottom: 20px;
+      right: 30px;
+      color: white;
+      font-size: 14px;
+      opacity: 0.8;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.3s ease;
+    }
+
+    .scroll-hint.fade-out {
+      opacity: 0;
+    }
+
+    .scroll-arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 2px solid white;
+      border-bottom: 2px solid white;
+      transform: rotate(45deg);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: rotate(45deg) translateY(0); }
+      40% { transform: rotate(45deg) translateY(-5px); }
+      60% { transform: rotate(45deg) translateY(-3px); }
+    }
+
+    /* loading */
+    .loading {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 16px;
+      opacity: 0.7;
+      z-index: 25;
+    }
+
+    /* content after */
+    .content-after {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 6rem;
+      background: black;
+      color: #e0e0e0;
+      text-align: center;
+    }
+
+    .content-after h3 {
+      font-size: 2rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    .content-after p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      opacity: 0.8;
+    }
+
+    /* mobile */
+    @media (max-width: 768px) {
+      .cinematic-section { height: 250vh; }
+      .progress-bar { width: 150px; bottom: 20px; }
+      .scroll-hint { bottom: 15px; right: 20px; font-size: 12px; }
+      .cinematic-text p { font-size: 1rem; }
+    }
+
+    @media (max-width: 480px) {
+      .cinematic-section { height: 200vh; }
+      .cinematic-text p { font-size: 0.9rem; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="loading" id="loading">Loading experience...</div>
+  <div class="loading" id="loading">Loading experience...</div>
 
-<section class="cinematic-section" id="cinematic-section">
+  <section class="cinematic-section" id="cinematic-section">
     <div class="cinematic-viewport" id="cinematic-viewport">
-        <div class="image-container">
-            <!-- Your provided image URLs -->
-            <img src="https://media.sellfy.store/images/PXXhbh0L/pmo5/before_1.jpg" alt="Before" id="before-img" />
-            <img src="https://media.sellfy.store/images/PXXhbh0L/ReUb/after_2.jpg" class="after-image" alt="After" id="after-img" />
-        </div>
-        
-        <div class="cinematic-text" id="cinematic-text">
-            <p>Scroll to reveal the transformation</p>
-        </div>
-    </div>
-    
-    <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-    </div>
-    
-    <div class="scroll-hint" id="scroll-hint">
-        <span>Scroll down</span>
-        <div class="scroll-arrow"></div>
-    </div>
-</section>
+      <div class="image-container">
+        <!-- UPDATED: new before 1 image -->
+        <img src="https://media.sellfy.store/images/PXXhbh0L/pmo5/before_1.jpg" alt="Before" id="before-img" />
+        <!-- UPDATED: new after 2 image -->
+        <img src="https://media.sellfy.store/images/PXXhbh0L/ReUb/after_2.jpg" class="after-image" alt="After" id="after-img" />
+      </div>
 
-<section class="content-after">
+      <div class="cinematic-text" id="cinematic-text">
+        <p>Scroll to reveal the transformation</p>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="scroll-hint" id="scroll-hint">
+      <span>Scroll down</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <section class="content-after">
     <h3>Continue Your Journey</h3>
     <p>This is where your regular content continues. The cinematic reveal above creates an engaging entry point that naturally leads users into your main content. You can add more sections, products, or information here.</p>
-</section>
+  </section>
 
-<script>
-(function() {
-    'use strict';
+  <script>
+    (function() {
+      'use strict';
 
-    let isLoaded = false;
-    let cinematicSection = null;
-    let cinematicViewport = null;
-    let afterImage = null;
-    let progressFill = null;
-    let scrollHint = null;
-    let cinematicTextP = null;
-    let isActive = false;
-    let lastProgress = -1;
-    let rafId = null;
+      let isLoaded = false;
+      let cinematicSection = null;
+      let cinematicViewport = null;
+      let afterImage = null;
+      let progressFill = null;
+      let scrollHint = null;
+      let cinematicTextP = null;
+      let isActive = false;
+      let lastProgress = -1;
+      let rafId = null;
 
-    // Throttle function for performance
-    function throttle(func, limit) {
+      // throttle for performance
+      function throttle(func, limit) {
         let inThrottle;
         return function() {
-            const args = arguments;
-            const context = this;
-            if (!inThrottle) {
-                func.apply(context, args);
-                inThrottle = true;
-                setTimeout(() => inThrottle = false, limit);
-            }
-        }
-    }
+          const args = arguments;
+          const context = this;
+          if (!inThrottle) {
+            func.apply(context, args);
+            inThrottle = true;
+            setTimeout(() => inThrottle = false, limit);
+          }
+        };
+      }
 
-    // Update function using requestAnimationFrame for smooth rendering
-    function updateAnimation(scrollProgress) {
-        // Only update if progress actually changed
+      // core animation update using rAF
+      function updateAnimation(scrollProgress) {
         if (lastProgress === scrollProgress) return;
         lastProgress = scrollProgress;
 
-        // Update reveal effect - direct style update without transitions
+        // reveal effect — direct style update
         const clampedPercent = Math.min(100, Math.max(0, scrollProgress * 100));
-        afterImage.style.clipPath = `inset(0 0 0 ${100 - clampedPercent}%)`;
-
-        // Update progress bar
-        progressFill.style.width = `${clampedPercent}%`;
-
-        // Animate zoom
-        const easedProgress = easeOutCubic(scrollProgress);
-        const scale = 1 + (easedProgress * 0.05);
-        cinematicViewport.style.transform = `scale(${scale})`;
-
-        // Animate text
-        if (cinematicTextP) {
-            const textScale = 1 + (scrollProgress * 1.5);
-            const textOpacity = Math.max(0, 0.9 - (scrollProgress * 0.9));
-            const textBlur = scrollProgress * 4;
-            
-            cinematicTextP.style.transform = `scale(${textScale})`;
-            cinematicTextP.style.opacity = textOpacity;
-            cinematicTextP.style.filter = `blur(${textBlur}px)`;
+        if (afterImage) {
+          afterImage.style.clipPath = `inset(0 0 0 ${100 - clampedPercent}%)`;
         }
-    }
 
-    // Setup scroll-driven animation
-    function setupScrollHandler() {
+        // progress bar
+        if (progressFill) {
+          progressFill.style.width = `${clampedPercent}%`;
+        }
+
+        // subtle zoom on viewport
+        if (cinematicViewport) {
+          const easedProgress = easeOutCubic(scrollProgress);
+          const scale = 1 + (easedProgress * 0.05);
+          cinematicViewport.style.transform = `scale(${scale})`;
+        }
+
+        // text animation
+        if (cinematicTextP) {
+          const textScale = 1 + (scrollProgress * 1.5);
+          const textOpacity = Math.max(0, 0.9 - (scrollProgress * 0.9));
+          const textBlur = scrollProgress * 4;
+
+          cinematicTextP.style.transform = `scale(${textScale})`;
+          cinematicTextP.style.opacity = textOpacity;
+          cinematicTextP.style.filter = `blur(${textBlur}px)`;
+        }
+      }
+
+      // scroll handler
+      function setupScrollHandler() {
         const handleScroll = throttle(() => {
-            if (!isLoaded) return;
+          if (!isLoaded || !cinematicSection) return;
 
-            const rect = cinematicSection.getBoundingClientRect();
-            const windowHeight = window.innerHeight;
-            const sectionHeight = cinematicSection.offsetHeight;
+          const rect = cinematicSection.getBoundingClientRect();
+          const windowHeight = window.innerHeight;
+          const sectionHeight = cinematicSection.offsetHeight;
 
-            // Check if section is in viewport
-            const isInViewport = rect.top < windowHeight && rect.bottom > 0;
+          const isInViewport = rect.top < windowHeight && rect.bottom > 0;
 
-            if (isInViewport) {
-                if (!isActive) {
-                    isActive = true;
-                    cinematicSection.classList.add('active');
-                }
-
-                // Calculate progress (0 to 1)
-                const scrollProgress = Math.max(0, Math.min(1, -rect.top / (sectionHeight - windowHeight)));
-
-                // Use requestAnimationFrame for smooth updates
-                if (rafId) {
-                    cancelAnimationFrame(rafId);
-                }
-                rafId = requestAnimationFrame(() => {
-                    updateAnimation(scrollProgress);
-                });
-
-            } else {
-                if (isActive && rect.bottom < 0) {
-                    // Section fully passed - show complete
-                    updateAnimation(1);
-                } else if (rect.top > windowHeight) {
-                    // Not yet reached - reset
-                    isActive = false;
-                    cinematicSection.classList.remove('active');
-                    lastProgress = -1; // Force update on next scroll
-                    updateAnimation(0);
-                }
+          if (isInViewport) {
+            if (!isActive) {
+              isActive = true;
+              cinematicSection.classList.add('active');
             }
-        }, 16); // ~60fps
 
-        window.addEventListener('scroll', handleScroll);
-        // Run once initially
-        handleScroll();
-    }
+            // progress 0 → 1 based on scroll within section
+            const scrollProgress = Math.max(0, Math.min(1, -rect.top / (sectionHeight - windowHeight)));
 
-    // Easing function
-    function easeOutCubic(t) {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(() => {
+              updateAnimation(scrollProgress);
+            });
+
+          } else {
+            if (isActive && rect.bottom < 0) {
+              // fully passed → complete
+              updateAnimation(1);
+            } else if (rect.top > windowHeight) {
+              // not reached yet → reset
+              isActive = false;
+              if (cinematicSection) cinematicSection.classList.remove('active');
+              lastProgress = -1;
+              updateAnimation(0);
+            }
+          }
+        }, 16);
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        handleScroll(); // initial call
+      }
+
+      // easing
+      function easeOutCubic(t) {
         return 1 - Math.pow(1 - t, 3);
-    }
+      }
 
-    // Initialize the cinematic experience
-    function initializeCinematic() {
+      // wait for both images to load
+      function initializeCinematic() {
         const beforeImg = document.getElementById('before-img');
         const afterImg = document.getElementById('after-img');
         let loadedCount = 0;
 
         function imageLoaded() {
-            loadedCount++;
-            if (loadedCount === 2) {
-                document.getElementById('loading').style.display = 'none';
+          loadedCount++;
+          if (loadedCount === 2) {
+            const loadingEl = document.getElementById('loading');
+            if (loadingEl) loadingEl.style.display = 'none';
 
-                // Get DOM elements
-                cinematicSection = document.getElementById('cinematic-section');
-                cinematicViewport = document.getElementById('cinematic-viewport');
-                afterImage = document.getElementById('after-img');
-                progressFill = document.getElementById('progress-fill');
-                scrollHint = document.getElementById('scroll-hint');
-                cinematicTextP = document.querySelector('#cinematic-text p');
+            // grab DOM references
+            cinematicSection = document.getElementById('cinematic-section');
+            cinematicViewport = document.getElementById('cinematic-viewport');
+            afterImage = document.getElementById('after-img');
+            progressFill = document.getElementById('progress-fill');
+            scrollHint = document.getElementById('scroll-hint');
+            cinematicTextP = document.querySelector('#cinematic-text p');
 
-                isLoaded = true;
-                setupScrollHandler();
+            isLoaded = true;
+            setupScrollHandler();
 
-                // Hide scroll hint after 5 seconds
-                setTimeout(() => {
-                    if (scrollHint) scrollHint.classList.add('fade-out');
-                }, 5000);
+            // fade scroll hint after 5s
+            if (scrollHint) {
+              setTimeout(() => {
+                scrollHint.classList.add('fade-out');
+              }, 5000);
             }
+          }
         }
 
+        // attach load handlers
         beforeImg.onload = imageLoaded;
         afterImg.onload = imageLoaded;
 
-        // handle already loaded images
+        // handle cached images
         if (beforeImg.complete) imageLoaded();
         if (afterImg.complete) imageLoaded();
-    }
+      }
 
-    // Initialize everything
-    function init() {
+      // preload + boot
+      function init() {
+        // preload both new images
+        const preloadLink1 = document.createElement('link');
+        preloadLink1.rel = 'preload';
+        preloadLink1.as = 'image';
+        preloadLink1.href = 'https://media.sellfy.store/images/PXXhbh0L/pmo5/before_1.jpg';
+
+        const preloadLink2 = document.createElement('link');
+        preloadLink2.rel = 'preload';
+        preloadLink2.as = 'image';
+        preloadLink2.href = 'https://media.sellfy.store/images/PXXhbh0L/ReUb/after_2.jpg';
+
+        document.head.appendChild(preloadLink1);
+        document.head.appendChild(preloadLink2);
+
         initializeCinematic();
+      }
 
-        // Preload images
-        const link1 = document.createElement('link');
-        link1.rel = 'preload';
-        link1.as = 'image';
-        link1.href = 'https://media.sellfy.store/images/PXXhbh0L/pmo5/before_1.jpg';
-        const link2 = document.createElement('link');
-        link2.rel = 'preload';
-        link2.as = 'image';
-        link2.href = 'https://media.sellfy.store/images/PXXhbh0L/ReUb/after_2.jpg';
-
-        document.head.appendChild(link1);
-        document.head.appendChild(link2);
-    }
-
-    if (document.readyState === 'loading') {
+      if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
-    } else {
+      } else {
         init();
-    }
-})();
-</script>
-
+      }
+    })();
+  </script>
 </body>
 </html>
