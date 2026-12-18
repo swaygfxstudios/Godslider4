@@ -214,9 +214,7 @@
   <section class="cinematic-section" id="cinematic-section">
     <div class="cinematic-viewport" id="cinematic-viewport">
       <div class="image-container">
-        <!-- UPDATED: new before image -->
         <img src="https://media.sellfy.store/images/PXXhbh0L/KEA0/img_0055.mov.00_00_19_09.still008_copy_copy.webp" alt="Before" id="before-img" />
-        <!-- UPDATED: new after image -->
         <img src="https://media.sellfy.store/images/PXXhbh0L/0qje/img_0055.mov.00_00_19_09.still007_copy_copy.webp" class="after-image" alt="After" id="after-img" />
       </div>
 
@@ -255,7 +253,6 @@
       let lastProgress = -1;
       let rafId = null;
 
-      // throttle for performance
       function throttle(func, limit) {
         let inThrottle;
         return function() {
@@ -269,30 +266,25 @@
         };
       }
 
-      // core animation update using rAF
       function updateAnimation(scrollProgress) {
         if (lastProgress === scrollProgress) return;
         lastProgress = scrollProgress;
 
-        // reveal effect — direct style update
         const clampedPercent = Math.min(100, Math.max(0, scrollProgress * 100));
         if (afterImage) {
           afterImage.style.clipPath = `inset(0 0 0 ${100 - clampedPercent}%)`;
         }
 
-        // progress bar
         if (progressFill) {
           progressFill.style.width = `${clampedPercent}%`;
         }
 
-        // subtle zoom on viewport
         if (cinematicViewport) {
           const easedProgress = easeOutCubic(scrollProgress);
           const scale = 1 + (easedProgress * 0.05);
           cinematicViewport.style.transform = `scale(${scale})`;
         }
 
-        // text animation
         if (cinematicTextP) {
           const textScale = 1 + (scrollProgress * 1.5);
           const textOpacity = Math.max(0, 0.9 - (scrollProgress * 0.9));
@@ -304,7 +296,6 @@
         }
       }
 
-      // scroll handler
       function setupScrollHandler() {
         const handleScroll = throttle(() => {
           if (!isLoaded || !cinematicSection) return;
@@ -321,7 +312,6 @@
               cinematicSection.classList.add('active');
             }
 
-            // progress 0 → 1 based on scroll within section
             const scrollProgress = Math.max(0, Math.min(1, -rect.top / (sectionHeight - windowHeight)));
 
             if (rafId) cancelAnimationFrame(rafId);
@@ -331,10 +321,8 @@
 
           } else {
             if (isActive && rect.bottom < 0) {
-              // fully passed → complete
               updateAnimation(1);
             } else if (rect.top > windowHeight) {
-              // not reached yet → reset
               isActive = false;
               if (cinematicSection) cinematicSection.classList.remove('active');
               lastProgress = -1;
@@ -344,15 +332,13 @@
         }, 16);
 
         window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll(); // initial call
+        handleScroll();
       }
 
-      // easing
       function easeOutCubic(t) {
         return 1 - Math.pow(1 - t, 3);
       }
 
-      // wait for both images to load
       function initializeCinematic() {
         const beforeImg = document.getElementById('before-img');
         const afterImg = document.getElementById('after-img');
@@ -364,7 +350,6 @@
             const loadingEl = document.getElementById('loading');
             if (loadingEl) loadingEl.style.display = 'none';
 
-            // grab DOM references
             cinematicSection = document.getElementById('cinematic-section');
             cinematicViewport = document.getElementById('cinematic-viewport');
             afterImage = document.getElementById('after-img');
@@ -375,7 +360,6 @@
             isLoaded = true;
             setupScrollHandler();
 
-            // fade scroll hint after 5s
             if (scrollHint) {
               setTimeout(() => {
                 scrollHint.classList.add('fade-out');
@@ -384,18 +368,14 @@
           }
         }
 
-        // attach load handlers
         beforeImg.onload = imageLoaded;
         afterImg.onload = imageLoaded;
 
-        // handle cached images
         if (beforeImg.complete) imageLoaded();
         if (afterImg.complete) imageLoaded();
       }
 
-      // preload + boot
       function init() {
-        // preload both new images
         const preloadLink1 = document.createElement('link');
         preloadLink1.rel = 'preload';
         preloadLink1.as = 'image';
